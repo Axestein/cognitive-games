@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Behavioural Module — Adaptive Personality Practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef2f7;
+    --panel:#ffffff;
+    --panel2:#f3f6fa;
+    --line:#dfe5ec;
+    --text:#1b2430;
+    --muted:#66707d;
+    --navy:#1c3f66;
+    --gold:#f2b705;
+    --amber:#b3790a;
+    --teal:#0e9c8f;
+    --red:#e5484d;
+    --green:#22a559;
+    --blue:#2b7fd9;
+    --radius-sm:6px;
+    --radius-md:10px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 15% 0%, #e6eef7 0%, transparent 45%),
+      radial-gradient(circle at 85% 100%, #e9f4ef 0%, transparent 45%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Inter',system-ui,sans-serif;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:calc(18px + env(safe-area-inset-top,0px)) 14px calc(60px + env(safe-area-inset-bottom,0px));
+  }
+  h1,h2,h3,.num{font-family:'Space Grotesk',system-ui,sans-serif;}
+  .wrap{width:100%;max-width:640px;}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 16px;border-radius:var(--radius-md);margin-bottom:18px;
+    background:var(--navy);color:#fff;box-shadow:0 4px 14px rgba(28,63,102,.25);
+  }
+  .brand{display:flex;flex-direction:column;gap:2px;}
+  .brand .kicker{font-size:12px;letter-spacing:.04em;color:rgba(255,255,255,.7);}
+  .brand h1{font-size:20px;margin:0;font-weight:700;color:#fff;}
+  .brand h1 span{color:var(--gold);}
+  .topbar .action{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.32);color:#fff;}
+  .topbar .action:hover{border-color:#fff;}
+
+  /* ---------- HUD ---------- */
+  .hud{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;
+  }
+  .hud .cell{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);
+    padding:10px 12px;
+  }
+  .hud .label{font-size:11px;color:var(--muted);letter-spacing:.03em;margin-bottom:4px;}
+  .hud .value{font-size:22px;font-weight:600;}
+  .hud .value.timer{font-variant-numeric:tabular-nums;}
+  .hud .value.timer.low{color:var(--red);}
+  .hud .value.moves{color:var(--teal);}
+  .hud .value.level{color:var(--amber);}
+
+  /* ---------- panel ---------- */
+  .panel{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-md);
+    padding:20px 20px 22px;box-shadow:0 2px 10px rgba(20,30,45,.05);
+    display:flex;flex-direction:column;gap:16px;
+  }
+  .qmeta{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);}
+  .qmeta .tag{
+    background:var(--panel2);border:1px solid var(--line);border-radius:4px;
+    padding:3px 8px;font-weight:600;color:var(--navy);
+  }
+  .prompt-instruction{
+    font-size:15px;font-weight:600;color:var(--navy);text-align:center;margin:6px 0 2px;
+  }
+
+  /* ---------- statement pair ---------- */
+  .pair{
+    display:grid;grid-template-columns:1fr 1fr;gap:14px;
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+    padding:18px 0 14px;
+  }
+  .statement{
+    font-size:14px;line-height:1.55;color:var(--text);
+    padding:0 4px;text-align:center;
+  }
+  .statement.left{text-align:right;border-right:1px solid var(--line);padding-right:14px;}
+  .statement.right{text-align:left;padding-left:14px;}
+
+  /* ---------- scale ---------- */
+  .scale-wrap{
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    padding:6px 0 4px;
+  }
+  .scale-arrow{
+    font-size:18px;color:#b6c1cd;user-select:none;padding:0 2px;
+  }
+  .scale{
+    display:flex;align-items:center;justify-content:space-between;
+    flex:1;position:relative;
+    max-width:420px;
+    padding:0 6px;
+  }
+  .scale::before{
+    content:"";position:absolute;left:22px;right:22px;top:50%;
+    height:1px;background:#d7dee6;z-index:0;
+  }
+  .dot{
+    position:relative;z-index:1;
+    width:26px;height:26px;border-radius:50%;
+    background:#fff;border:2px solid #c7d0da;
+    cursor:pointer;transition:transform .12s ease, background .12s ease, border-color .12s ease;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .dot:hover{transform:scale(1.12);border-color:var(--navy);}
+  .dot.filled{background:var(--navy);border-color:var(--navy);}
+  .dot.filled::after{
+    content:"";width:8px;height:8px;border-radius:50%;background:#fff;
+  }
+
+  /* ---------- labels ---------- */
+  .labels{
+    display:grid;grid-template-columns:1fr 1fr 1fr 1fr;
+    gap:4px;
+    max-width:420px;
+    margin:0 auto;
+    text-align:center;
+    font-size:11px;color:var(--muted);line-height:1.35;
+  }
+  .labels .l1{grid-column:1;text-align:right;}
+  .labels .l2{grid-column:2;text-align:center;}
+  .labels .l3{grid-column:3;text-align:center;}
+  .labels .l4{grid-column:4;text-align:left;}
+
+  .btnrow{display:flex;gap:10px;margin-top:6px;flex-wrap:wrap;}
+  button.action{
+    font-family:'Inter',sans-serif;font-weight:600;font-size:13px;
+    background:var(--panel2);border:1px solid var(--line);color:var(--text);
+    padding:9px 16px;border-radius:var(--radius-sm);cursor:pointer;
+  }
+  button.action:hover{border-color:var(--amber);}
+  button.primary{background:var(--navy);color:#fff;border-color:var(--navy);}
+  button.primary:hover{filter:brightness(1.12);}
+  button.primary:disabled{opacity:.5;cursor:not-allowed;filter:none;}
+  button.action:disabled{opacity:.5;cursor:not-allowed;}
+
+  .center-msg{text-align:center;color:var(--muted);font-size:13px;}
+
+  /* ---------- progress ---------- */
+  .progress-track{
+    height:6px;background:var(--line);border-radius:3px;overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;background:var(--teal);width:0%;transition:width .25s ease;
+  }
+
+  /* ---------- overlay ---------- */
+  .overlay{
+    position:fixed;inset:0;background:rgba(20,30,45,.5);backdrop-filter:blur(3px);
+    display:flex;align-items:center;justify-content:center;padding:20px;z-index:50;
+  }
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-md);
+    max-width:560px;width:100%;padding:26px 24px;max-height:88vh;overflow-y:auto;
+    box-shadow:0 10px 30px rgba(20,30,45,.25);
+  }
+  .card h2{margin-top:0;font-size:22px;}
+  .card p{color:#475569;line-height:1.55;font-size:14px;}
+  .card ul{color:#475569;font-size:14px;line-height:1.6;padding-left:18px;}
+  .card .formula{
+    background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius-sm);
+    padding:12px 14px;font-size:13px;color:var(--muted);margin:14px 0;
+  }
+  .card .formula b{color:var(--teal);}
+
+  .mode-grid{display:flex;flex-direction:column;gap:12px;margin:18px 0;}
+  .mode-btn{
+    display:flex;align-items:center;gap:14px;text-align:left;
+    background:var(--panel2);border:1.5px solid var(--line);border-radius:var(--radius-sm);
+    padding:16px;cursor:pointer;transition:border-color .15s, transform .1s;
+  }
+  .mode-btn:hover{border-color:var(--navy);transform:translateY(-1px);}
+  .mode-btn .icon{
+    flex:0 0 auto;width:42px;height:42px;border-radius:50%;
+    background:#fff;border:1.5px solid var(--line);
+    display:flex;align-items:center;justify-content:center;font-size:18px;
+  }
+  .mode-btn .txt{display:flex;flex-direction:column;gap:2px;}
+  .mode-btn .txt b{font-size:15px;color:var(--text);}
+  .mode-btn .txt span{font-size:12.5px;color:var(--muted);}
+
+  .toast{
+    position:fixed;top:calc(18px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);
+    background:var(--panel);border:1px solid var(--teal);color:var(--text);
+    padding:10px 18px;border-radius:var(--radius-sm);font-size:13px;z-index:60;
+    opacity:0;pointer-events:none;transition:opacity .25s ease;box-shadow:0 4px 14px rgba(20,30,45,.15);
+  }
+  .toast.show{opacity:1;}
+
+  .result-row{
+    display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0;
+  }
+  .result-cell{
+    background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius-sm);
+    padding:12px;text-align:center;
+  }
+  .result-cell .n{font-size:26px;font-weight:700;font-family:'Space Grotesk',sans-serif;}
+  .result-cell .l{font-size:11px;color:var(--muted);letter-spacing:.04em;margin-top:2px;}
+  .result-cell.good .n{color:var(--green);}
+  .result-cell.bad .n{color:var(--red);}
+  .result-cell.neutral .n{color:var(--navy);}
+
+  .trait-row{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;
+  }
+  .trait-row:last-child{border-bottom:none;}
+  .trait-row .tname{color:var(--text);font-weight:500;}
+  .trait-row .tval{font-weight:700;color:var(--navy);font-family:'Space Grotesk',sans-serif;}
+
+  @media (max-width:420px){
+    .pair{grid-template-columns:1fr;gap:8px;}
+    .statement.left{text-align:left;border-right:none;border-bottom:1px solid var(--line);padding:0 0 8px 0;}
+    .statement.right{text-align:left;padding:8px 0 0 0;}
+    .scale-wrap{flex-wrap:wrap;}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <div class="kicker">Capgemini behavioural · unofficial practice</div>
+      <h1>Behavioural <span>Module</span></h1>
+    </div>
+    <button class="action" id="rulesBtn">Rules</button>
+  </div>
+
+  <div class="hud" id="hud" style="display:none;">
+    <div class="cell">
+      <div class="label">Question</div>
+      <div class="value level" id="hudQ">1 / 20</div>
+    </div>
+    <div class="cell">
+      <div class="label">Time left</div>
+      <div class="value timer" id="hudTimer">25:00</div>
+    </div>
+    <div class="cell">
+      <div class="label">Answered</div>
+      <div class="value moves" id="hudScore">0</div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel" style="display:none;">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="qmeta">
+      <span class="tag" id="qTag">Question 1</span>
+      <span id="qMode">Practice</span>
+    </div>
+    <div class="prompt-instruction" id="promptInstruction">Select the statement you agree with more.</div>
+
+    <div class="pair">
+      <div class="statement left" id="stmtLeft"></div>
+      <div class="statement right" id="stmtRight"></div>
+    </div>
+
+    <div class="scale-wrap">
+      <span class="scale-arrow">‹</span>
+      <div class="scale" id="scale"></div>
+      <span class="scale-arrow">›</span>
+    </div>
+
+    <div class="labels">
+      <div class="l1">Strongly<br>Agree</div>
+      <div class="l2">Slightly<br>Agree</div>
+      <div class="l3">Slightly<br>Agree</div>
+      <div class="l4">Strongly<br>Agree</div>
+    </div>
+
+    <div class="btnrow">
+      <button class="action primary" id="nextBtn" disabled>Next →</button>
+      <button class="action" id="quitBtn">Quit</button>
+    </div>
+    <div class="center-msg" id="feedback"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- mode select overlay -->
+<div class="overlay" id="modeOverlay">
+  <div class="card">
+    <h2>🧭 Behavioural Module — practice set</h2>
+    <p>This mirrors the AON-style adaptive personality assessment: you see two statements side by side and pick how strongly you agree with one over the other. There are no right or wrong answers — it measures your natural work style.</p>
+    <ul>
+      <li><b>Practice mode</b> — 20 questions, no timer, instant insight after each choice.</li>
+      <li><b>Test mode</b> — 15 questions, 25-minute clock, full trait profile at the end.</li>
+    </ul>
+    <div class="formula">
+      Each item has a 4-point scale. The <b>further from centre</b> you click, the stronger your preference. The midpoint represents a neutral or balanced view.
+    </div>
+    <div class="mode-grid">
+      <div class="mode-btn" id="practiceBtn">
+        <div class="icon">📘</div>
+        <div class="txt"><b>Practice mode</b><span>20 questions · no timer · learn as you go</span></div>
+      </div>
+      <div class="mode-btn" id="testBtn">
+        <div class="icon">⏱️</div>
+        <div class="txt"><b>Test mode</b><span>15 questions · 25 minutes · full profile at the end</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- rules overlay -->
+<div class="overlay" id="rulesOverlay" style="display:none;">
+  <div class="card">
+    <h2>📋 How this behavioural module works</h2>
+    <p>Each screen shows two statements that describe different work styles. You choose which one you agree with more, and how strongly.</p>
+    <ul>
+      <li><b>Far left circle</b> = you strongly agree with the <i>left</i> statement.</li>
+      <li><b>Far right circle</b> = you strongly agree with the <i>right</i> statement.</li>
+      <li><b>Inner circles</b> = you slightly prefer that side.</li>
+      <li><b>No midpoint</b> — the scale forces a lean, just like the real assessment.</li>
+      <li>Answer honestly; the profile is meant to reflect your natural style, not an ideal.</li>
+    </ul>
+    <div class="formula">
+      In <b>Practice mode</b> you'll see a short interpretation after each answer. In <b>Test mode</b> you answer all 15 and get a trait breakdown at the end.
+    </div>
+    <button class="action primary" id="closeRulesBtn" style="width:100%;padding:12px;font-size:14px;">Got it</button>
+  </div>
+</div>
+
+<!-- results overlay -->
+<div class="overlay" id="resultOverlay" style="display:none;">
+  <div class="card" id="resultCard"></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+// ---------------- Item bank (20 items) ----------------
+// Each item: left statement, right statement, and a trait tag.
+// "leftTrait" is what agreeing with the left statement indicates.
+// "rightTrait" is what agreeing with the right statement indicates.
+const BANK = [
+  // Teamwork & Collaboration
+  {
+    left: "I prefer working on a project independently rather than collaborating closely within a multi-disciplinary team.",
+    right: "I enjoy working with other people to achieve a common goal.",
+    leftTrait: "Independent", rightTrait: "Collaborative"
+  },
+  {
+    left: "When a team member disagrees with my approach, I actively seek to understand their perspective before defending my own.",
+    right: "When a team member disagrees with my approach, I explain my reasoning clearly and move forward with my plan.",
+    leftTrait: "Open-minded", rightTrait: "Decisive"
+  },
+  {
+    left: "I frequently volunteer to help colleagues finish their tasks, even if it means putting in extra hours past my shift.",
+    right: "I focus on completing my own responsibilities first before offering help to others.",
+    leftTrait: "Supportive", rightTrait: "Focused"
+  },
+  {
+    left: "I believe that achieving collective team milestones is more rewarding than receiving individual recognition.",
+    right: "I feel most motivated when my individual contributions are recognised.",
+    leftTrait: "Team-first", rightTrait: "Recognition-driven"
+  },
+
+  // Adaptability & Resiliency
+  {
+    left: "I quickly adjust my daily work routine and priorities when project requirements change unexpectedly at the last minute.",
+    right: "I prefer to plan my day carefully and find sudden changes disruptive to my productivity.",
+    leftTrait: "Adaptable", rightTrait: "Structured"
+  },
+  {
+    left: "I find it highly stressful and difficult to perform effectively when given ambiguous instructions or minimal direction.",
+    right: "I am comfortable figuring out what to do even when instructions are vague.",
+    leftTrait: "Needs clarity", rightTrait: "Self-directed"
+  },
+  {
+    left: "When a piece of code or a solution I developed fails during testing, I view it as a learning opportunity rather than a setback.",
+    right: "When my solution fails during testing, I feel frustrated and want to move past it quickly.",
+    leftTrait: "Resilient", rightTrait: "Results-focused"
+  },
+  {
+    left: "I am comfortable switching between entirely different projects or technical domains on short notice.",
+    right: "I prefer to stay deeply focused on one project or domain at a time.",
+    leftTrait: "Versatile", rightTrait: "Specialist"
+  },
+
+  // Customer Centricity & Problem Solving
+  {
+    left: "I am willing to go beyond my defined job responsibilities to ensure an external or internal client's needs are fully met.",
+    right: "I deliver what is defined in my role and trust that others will handle the rest.",
+    leftTrait: "Client-first", rightTrait: "Role-bound"
+  },
+  {
+    left: "When faced with a complex technical problem, I prefer analysing multiple data-driven solutions before making a final decision.",
+    right: "When faced with a complex technical problem, I trust my experience and decide quickly.",
+    leftTrait: "Analytical", rightTrait: "Intuitive"
+  },
+  {
+    left: "If a client requests a feature that will compromise project quality, I will tactfully explain the risks rather than blindly agreeing.",
+    right: "If a client requests a feature, I focus on delivering it and manage quality within the constraints.",
+    leftTrait: "Principled", rightTrait: "Accommodating"
+  },
+  {
+    left: "I actively anticipate potential bottlenecks in a project before they escalate into major issues for the client.",
+    right: "I address bottlenecks when they actually arise, rather than speculating about them.",
+    leftTrait: "Proactive", rightTrait: "Reactive"
+  },
+
+  // Accountability & Integrity
+  {
+    left: "If I make an error that impacts the project timeline, I immediately own up to it and inform my project lead.",
+    right: "If I make an error, I try to fix it quietly before anyone notices.",
+    leftTrait: "Transparent", rightTrait: "Self-correcting"
+  },
+  {
+    left: "I strictly adhere to all organisational guidelines and compliance protocols, even when they slow down my delivery speed.",
+    right: "I prioritise delivery speed and treat guidelines as flexible when deadlines are tight.",
+    leftTrait: "Compliant", rightTrait: "Pragmatic"
+  },
+  {
+    left: "I consistently meet my project deadlines without requiring regular check-ins or supervision from my manager.",
+    right: "I do my best work when I have regular check-ins and clear direction from my manager.",
+    leftTrait: "Self-managing", rightTrait: "Guided"
+  },
+  {
+    left: "I find it acceptable to take shortcuts in the development process if it helps the team meet an urgent client deadline.",
+    right: "I would rather negotiate a realistic deadline than cut corners on quality.",
+    leftTrait: "Expedient", rightTrait: "Quality-first"
+  },
+
+  // Communication & Leadership
+  {
+    left: "I am confident in presenting technical solutions and project updates to senior stakeholders or large audiences.",
+    right: "I prefer to let others present my work to senior stakeholders or large audiences.",
+    leftTrait: "Outspoken", rightTrait: "Behind-the-scenes"
+  },
+  {
+    left: "When a conflict arises between two team members, I step in to facilitate a constructive discussion to resolve it.",
+    right: "When a conflict arises between two team members, I let them resolve it between themselves.",
+    leftTrait: "Mediator", rightTrait: "Hands-off"
+  },
+  {
+    left: "I regularly share my technical knowledge, useful resources, and coding best practices with my peers.",
+    right: "I focus on my own growth and share knowledge when specifically asked.",
+    leftTrait: "Mentoring", rightTrait: "Self-developing"
+  },
+  {
+    left: "I prefer to wait for my manager to assign tasks to me rather than proactively identifying what needs to be done next.",
+    right: "I proactively identify what needs to be done next, even without being asked.",
+    leftTrait: "Directed", rightTrait: "Initiative-driven"
+  },
+  {
+    left: "I never hold back my opinions, even when they might upset the people around me.",
+    right: "I am not very assertive because I do not want to upset anyone.",
+    leftTrait: "Assertive", rightTrait: "Harmonious"
+  }
+];
+
+// ---------------- State ----------------
+let mode = null;            // 'practice' | 'test'
+let questions = [];         // current question list
+let qIndex = 0;
+let selected = null;        // 0..3 (left strong, left slight, right slight, right strong)
+let locked = false;
+let answers = [];           // {qIndex, chosen, leftTrait, rightTrait}
+let timerHandle = null;
+let timeRemaining = 0;
+
+// DOM
+const hud = document.getElementById('hud');
+const panel = document.getElementById('panel');
+const hudQ = document.getElementById('hudQ');
+const hudTimer = document.getElementById('hudTimer');
+const hudScore = document.getElementById('hudScore');
+const progressFill = document.getElementById('progressFill');
+const qTag = document.getElementById('qTag');
+const qMode = document.getElementById('qMode');
+const stmtLeft = document.getElementById('stmtLeft');
+const stmtRight = document.getElementById('stmtRight');
+const scale = document.getElementById('scale');
+const nextBtn = document.getElementById('nextBtn');
+const quitBtn = document.getElementById('quitBtn');
+const feedback = document.getElementById('feedback');
+const modeOverlay = document.getElementById('modeOverlay');
+const rulesOverlay = document.getElementById('rulesOverlay');
+const resultOverlay = document.getElementById('resultOverlay');
+const resultCard = document.getElementById('resultCard');
+const toastEl = document.getElementById('toast');
+const promptInstruction = document.getElementById('promptInstruction');
+
+// ---------------- Helpers ----------------
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function showToast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastEl._t);
+  toastEl._t = setTimeout(()=>toastEl.classList.remove('show'), 2000);
+}
+
+function formatTime(s){
+  const m = Math.floor(s/60), sec = s%60;
+  return m + ':' + (sec<10?'0':'') + sec;
+}
+
+// ---------------- Flow ----------------
+function startMode(m){
+  mode = m;
+  modeOverlay.style.display = 'none';
+  hud.style.display = 'grid';
+  panel.style.display = 'flex';
+  answers = [];
+  qIndex = 0;
+  selected = null;
+  locked = false;
+
+  if(mode === 'practice'){
+    questions = shuffle(BANK).slice(0, 20);
+    qMode.textContent = 'Practice';
+    hudTimer.textContent = '—';
+    hudTimer.classList.remove('low');
+    clearInterval(timerHandle);
+  } else {
+    questions = shuffle(BANK).slice(0, 15);
+    qMode.textContent = 'Test';
+    timeRemaining = 25 * 60;
+    hudTimer.textContent = formatTime(timeRemaining);
+    hudTimer.classList.remove('low');
+    clearInterval(timerHandle);
+    timerHandle = setInterval(()=>{
+      timeRemaining--;
+      hudTimer.textContent = formatTime(timeRemaining);
+      hudTimer.classList.toggle('low', timeRemaining <= 60);
+      if(timeRemaining <= 0){
+        clearInterval(timerHandle);
+        endTest('timeout');
+      }
+    }, 1000);
+  }
+
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const q = questions[qIndex];
+  selected = null;
+  locked = false;
+
+  hudQ.textContent = (qIndex+1) + ' / ' + questions.length;
+  hudScore.textContent = answers.length;
+  qTag.textContent = 'Question ' + (qIndex+1);
+  progressFill.style.width = ((qIndex)/questions.length*100) + '%';
+
+  stmtLeft.textContent = q.left;
+  stmtRight.textContent = q.right;
+
+  // build 4 circles
+  scale.innerHTML = '';
+  for(let i=0;i<4;i++){
+    const d = document.createElement('div');
+    d.className = 'dot';
+    d.dataset.idx = i;
+    d.addEventListener('click', ()=>choose(i));
+    scale.appendChild(d);
+  }
+
+  nextBtn.disabled = true;
+  nextBtn.textContent = (qIndex === questions.length-1) ? 'Finish' : 'Next →';
+  feedback.textContent = '';
+  promptInstruction.textContent = 'Select the statement you agree with more.';
+}
+
+function choose(i){
+  if(locked) return;
+  selected = i;
+  const dots = scale.querySelectorAll('.dot');
+  dots.forEach((d, idx)=> d.classList.toggle('filled', idx===i));
+  nextBtn.disabled = false;
+
+  if(mode === 'practice'){
+    locked = true;
+    const q = questions[qIndex];
+    const chosenTrait = i < 2 ? q.leftTrait : q.rightTrait;
+    const strength = (i === 0 || i === 3) ? 'strongly' : 'slightly';
+    feedback.innerHTML = '✅ You <b>' + strength + '</b> lean toward a <b>' + chosenTrait + '</b> style here.';
+    answers.push({qIndex, chosen:i, leftTrait:q.leftTrait, rightTrait:q.rightTrait});
+    hudScore.textContent = answers.length;
+  }
+}
+
+function nextQuestion(){
+  if(mode === 'test'){
+    if(selected === null){
+      showToast('Pick a circle first.');
+      return;
+    }
+    answers.push({
+      qIndex,
+      chosen: selected,
+      leftTrait: questions[qIndex].leftTrait,
+      rightTrait: questions[qIndex].rightTrait
+    });
+    hudScore.textContent = answers.length;
+  } else {
+    if(!locked && selected === null){
+      showToast('Pick a circle first.');
+      return;
+    }
+  }
+
+  if(qIndex === questions.length - 1){
+    clearInterval(timerHandle);
+    endTest('done');
+    return;
+  }
+  qIndex++;
+  renderQuestion();
+}
+
+function endTest(reason){
+  clearInterval(timerHandle);
+  panel.style.display = 'none';
+  hud.style.display = 'none';
+
+  const total = questions.length;
+  const answered = answers.length;
+
+  // Aggregate trait counts
+  const traitCount = {};
+  answers.forEach(a=>{
+    const q = questions[a.qIndex];
+    const chosenTrait = a.chosen < 2 ? q.leftTrait : q.rightTrait;
+    traitCount[chosenTrait] = (traitCount[chosenTrait] || 0) + 1;
+  });
+
+  const sorted = Object.entries(traitCount).sort((a,b)=>b[1]-a[1]);
+  const top = sorted.slice(0,3);
+
+  const traitRows = sorted.map(([name,count])=>{
+    const pct = Math.round(count/Math.max(1,answered)*100);
+    return '<div class="trait-row"><span class="tname">'+name+'</span><span class="tval">'+count+' ('+pct+'%)</span></div>';
+  }).join('');
+
+  let heading, sub;
+  if(reason === 'timeout'){
+    heading = '⏱ Time\'s up';
+    sub = 'You answered ' + answered + ' of ' + total + ' questions before the clock ran out.';
+  } else {
+    heading = '📊 Profile complete';
+    sub = 'You answered all ' + total + ' questions.';
+  }
+
+  const summary = top.length
+    ? 'Your strongest leanings: ' + top.map(t=>'<b>'+t[0]+'</b>').join(', ') + '.'
+    : 'No responses recorded.';
+
+  resultCard.innerHTML =
+    '<h2>'+heading+'</h2>' +
+    '<p>'+sub+'</p>' +
+    '<div class="result-row">' +
+      '<div class="result-cell neutral"><div class="n">'+total+'</div><div class="l">QUESTIONS</div></div>' +
+      '<div class="result-cell good"><div class="n">'+answered+'</div><div class="l">ANSWERED</div></div>' +
+    '</div>' +
+    '<div class="formula">'+summary+'</div>' +
+    '<h3 style="font-size:14px;margin:16px 0 6px;color:var(--navy);">Trait breakdown</h3>' +
+    (traitRows || '<p style="color:var(--muted);font-size:13px;">No data.</p>') +
+    '<button class="action primary" id="againBtn" style="width:100%;padding:12px;font-size:14px;margin-top:16px;">Choose mode again</button>';
+
+  resultOverlay.style.display = 'flex';
+
+  document.getElementById('againBtn').addEventListener('click', ()=>{
+    resultOverlay.style.display = 'none';
+    modeOverlay.style.display = 'flex';
+    rulesOverlay.style.display = 'none';
+  });
+}
+
+// ---------------- Wiring ----------------
+nextBtn.addEventListener('click', nextQuestion);
+
+quitBtn.addEventListener('click', ()=>{
+  if(!confirm('Quit this session? Progress will be lost.')) return;
+  clearInterval(timerHandle);
+  panel.style.display = 'none';
+  hud.style.display = 'none';
+  modeOverlay.style.display = 'flex';
+  resultOverlay.style.display = 'none';
+});
+
+document.getElementById('practiceBtn').addEventListener('click', ()=>startMode('practice'));
+document.getElementById('testBtn').addEventListener('click', ()=>startMode('test'));
+
+document.getElementById('rulesBtn').addEventListener('click', ()=>{
+  rulesOverlay.style.display = 'flex';
+});
+document.getElementById('closeRulesBtn').addEventListener('click', ()=>{
+  rulesOverlay.style.display = 'none';
+});
+
+// keyboard: 1-4 to select circle, Enter for next
+window.addEventListener('keydown', (e)=>{
+  if(panel.style.display === 'none') return;
+  if(e.key >= '1' && e.key <= '4'){
+    const idx = parseInt(e.key,10)-1;
+    if(scale.children[idx]) choose(idx);
+  }
+  if(e.key === 'Enter'){
+    if(!nextBtn.disabled) nextQuestion();
+  }
+});
+
+})();
+</script>
+</body>
+</html>

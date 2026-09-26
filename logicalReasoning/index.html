@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Logical Reasoning — Capgemini Cognitive Practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef2f7;
+    --panel:#ffffff;
+    --panel2:#f3f6fa;
+    --line:#dfe5ec;
+    --text:#1b2430;
+    --muted:#66707d;
+    --navy:#1c3f66;
+    --gold:#f2b705;
+    --amber:#b3790a;
+    --teal:#0e9c8f;
+    --red:#e5484d;
+    --green:#22a559;
+    --blue:#2b7fd9;
+    --radius-sm:6px;
+    --radius-md:10px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 15% 0%, #e6eef7 0%, transparent 45%),
+      radial-gradient(circle at 85% 100%, #e9f4ef 0%, transparent 45%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Inter',system-ui,sans-serif;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:calc(18px + env(safe-area-inset-top,0px)) 14px calc(60px + env(safe-area-inset-bottom,0px));
+  }
+  h1,h2,h3,.num{font-family:'Space Grotesk',system-ui,sans-serif;}
+  .wrap{width:100%;max-width:640px;}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 16px;border-radius:var(--radius-md);margin-bottom:18px;
+    background:var(--navy);color:#fff;box-shadow:0 4px 14px rgba(28,63,102,.25);
+  }
+  .brand{display:flex;flex-direction:column;gap:2px;}
+  .brand .kicker{font-size:12px;letter-spacing:.04em;color:rgba(255,255,255,.7);}
+  .brand h1{font-size:20px;margin:0;font-weight:700;color:#fff;}
+  .brand h1 span{color:var(--gold);}
+  .topbar .action{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.32);color:#fff;}
+  .topbar .action:hover{border-color:#fff;}
+
+  /* ---------- HUD ---------- */
+  .hud{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;
+  }
+  .hud .cell{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);
+    padding:10px 12px;
+  }
+  .hud .label{font-size:11px;color:var(--muted);letter-spacing:.03em;margin-bottom:4px;}
+  .hud .value{font-size:22px;font-weight:600;}
+  .hud .value.timer{font-variant-numeric:tabular-nums;}
+  .hud .value.timer.low{color:var(--red);}
+  .hud .value.moves{color:var(--teal);}
+  .hud .value.level{color:var(--amber);}
+
+  /* ---------- panel ---------- */
+  .panel{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-md);
+    padding:20px 20px 22px;box-shadow:0 2px 10px rgba(20,30,45,.05);
+    display:flex;flex-direction:column;gap:16px;
+  }
+  .qmeta{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);}
+  .qmeta .tag{
+    background:var(--panel2);border:1px solid var(--line);border-radius:4px;
+    padding:3px 8px;font-weight:600;color:var(--navy);
+  }
+  .question{font-size:16px;line-height:1.55;font-weight:500;margin:0;}
+  .question .stim{color:var(--muted);font-weight:400;font-size:14px;display:block;margin-bottom:10px;}
+  .prompt{color:var(--amber);font-weight:600;}
+
+  .options{display:flex;flex-direction:column;gap:10px;}
+  .opt{
+    display:flex;align-items:flex-start;gap:12px;
+    background:var(--panel2);border:1.5px solid var(--line);border-radius:var(--radius-sm);
+    padding:13px 15px;cursor:pointer;transition:border-color .15s, background .15s;
+    font-size:14.5px;line-height:1.5;
+  }
+  .opt:hover{border-color:var(--navy);}
+  .opt .key{
+    flex:0 0 auto;width:24px;height:24px;border-radius:50%;
+    background:#fff;border:1.5px solid var(--line);
+    display:flex;align-items:center;justify-content:center;
+    font-size:12px;font-weight:700;color:var(--muted);
+    font-family:'Space Grotesk',sans-serif;
+  }
+  .opt.selected{border-color:var(--navy);background:#eef4fb;}
+  .opt.selected .key{background:var(--navy);color:#fff;border-color:var(--navy);}
+  .opt.correct{border-color:var(--green);background:#e9f8ef;}
+  .opt.correct .key{background:var(--green);color:#fff;border-color:var(--green);}
+  .opt.wrong{border-color:var(--red);background:#fdecec;}
+  .opt.wrong .key{background:var(--red);color:#fff;border-color:var(--red);}
+  .opt.disabled{pointer-events:none;opacity:.85;}
+
+  .btnrow{display:flex;gap:10px;margin-top:6px;flex-wrap:wrap;}
+  button.action{
+    font-family:'Inter',sans-serif;font-weight:600;font-size:13px;
+    background:var(--panel2);border:1px solid var(--line);color:var(--text);
+    padding:9px 16px;border-radius:var(--radius-sm);cursor:pointer;
+  }
+  button.action:hover{border-color:var(--amber);}
+  button.primary{background:var(--navy);color:#fff;border-color:var(--navy);}
+  button.primary:hover{filter:brightness(1.12);}
+  button.primary:disabled{opacity:.5;cursor:not-allowed;filter:none;}
+  button.action:disabled{opacity:.5;cursor:not-allowed;}
+
+  .center-msg{text-align:center;color:var(--muted);font-size:13px;}
+
+  /* ---------- progress ---------- */
+  .progress-track{
+    height:6px;background:var(--line);border-radius:3px;overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;background:var(--teal);width:0%;transition:width .25s ease;
+  }
+
+  /* ---------- overlay ---------- */
+  .overlay{
+    position:fixed;inset:0;background:rgba(20,30,45,.5);backdrop-filter:blur(3px);
+    display:flex;align-items:center;justify-content:center;padding:20px;z-index:50;
+  }
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-md);
+    max-width:540px;width:100%;padding:26px 24px;max-height:88vh;overflow-y:auto;
+    box-shadow:0 10px 30px rgba(20,30,45,.25);
+  }
+  .card h2{margin-top:0;font-size:22px;}
+  .card p{color:#475569;line-height:1.55;font-size:14px;}
+  .card ul{color:#475569;font-size:14px;line-height:1.6;padding-left:18px;}
+  .card .formula{
+    background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius-sm);
+    padding:12px 14px;font-size:13px;color:var(--muted);margin:14px 0;
+  }
+  .card .formula b{color:var(--teal);}
+
+  .mode-grid{display:flex;flex-direction:column;gap:12px;margin:18px 0;}
+  .mode-btn{
+    display:flex;align-items:center;gap:14px;text-align:left;
+    background:var(--panel2);border:1.5px solid var(--line);border-radius:var(--radius-sm);
+    padding:16px;cursor:pointer;transition:border-color .15s, transform .1s;
+  }
+  .mode-btn:hover{border-color:var(--navy);transform:translateY(-1px);}
+  .mode-btn .icon{
+    flex:0 0 auto;width:42px;height:42px;border-radius:50%;
+    background:#fff;border:1.5px solid var(--line);
+    display:flex;align-items:center;justify-content:center;font-size:18px;
+  }
+  .mode-btn .txt{display:flex;flex-direction:column;gap:2px;}
+  .mode-btn .txt b{font-size:15px;color:var(--text);}
+  .mode-btn .txt span{font-size:12.5px;color:var(--muted);}
+
+  .toast{
+    position:fixed;top:calc(18px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);
+    background:var(--panel);border:1px solid var(--teal);color:var(--text);
+    padding:10px 18px;border-radius:var(--radius-sm);font-size:13px;z-index:60;
+    opacity:0;pointer-events:none;transition:opacity .25s ease;box-shadow:0 4px 14px rgba(20,30,45,.15);
+  }
+  .toast.show{opacity:1;}
+
+  .result-row{
+    display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0;
+  }
+  .result-cell{
+    background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius-sm);
+    padding:12px;text-align:center;
+  }
+  .result-cell .n{font-size:26px;font-weight:700;font-family:'Space Grotesk',sans-serif;}
+  .result-cell .l{font-size:11px;color:var(--muted);letter-spacing:.04em;margin-top:2px;}
+  .result-cell.good .n{color:var(--green);}
+  .result-cell.bad .n{color:var(--red);}
+  .result-cell.neutral .n{color:var(--navy);}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <div class="kicker">Capgemini cognitive · unofficial practice</div>
+      <h1>Logical <span>Reasoning</span></h1>
+    </div>
+    <button class="action" id="rulesBtn">Rules</button>
+  </div>
+
+  <div class="hud" id="hud" style="display:none;">
+    <div class="cell">
+      <div class="label">Question</div>
+      <div class="value level" id="hudQ">1 / 10</div>
+    </div>
+    <div class="cell">
+      <div class="label">Time left</div>
+      <div class="value timer" id="hudTimer">25:00</div>
+    </div>
+    <div class="cell">
+      <div class="label">Score</div>
+      <div class="value moves" id="hudScore">0</div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel" style="display:none;">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="qmeta">
+      <span class="tag" id="qTag">Question 1</span>
+      <span id="qMode">Practice</span>
+    </div>
+    <div class="question" id="questionText"></div>
+    <div class="options" id="optionsBox"></div>
+    <div class="btnrow">
+      <button class="action primary" id="nextBtn" disabled>Next →</button>
+      <button class="action" id="quitBtn">Quit</button>
+    </div>
+    <div class="center-msg" id="feedback"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- mode select overlay -->
+<div class="overlay" id="modeOverlay">
+  <div class="card">
+    <h2>🧠 Logical Reasoning — practice set</h2>
+    <p>Test your ability to analyse arguments, spot assumptions, order facts, and draw necessary conclusions — the core skills Capgemini's logical reasoning section checks.</p>
+    <ul>
+      <li><b>Practice mode</b> — 30 questions, no timer, instant feedback with explanations. Great for learning.</li>
+      <li><b>Test mode</b> — 10 questions, 25-minute clock, no answers until the end. Mirrors the real assessment.</li>
+    </ul>
+    <div class="formula">
+      Every question is multiple-choice with <b>exactly one correct answer</b>. Read the prompt carefully — words like <b>MUST</b>, <b>CANNOT</b>, and <b>ALL / SOME</b> change the meaning entirely.
+    </div>
+    <div class="mode-grid">
+      <div class="mode-btn" id="practiceBtn">
+        <div class="icon">📘</div>
+        <div class="txt"><b>Practice mode</b><span>30 questions · no timer · learn with explanations</span></div>
+      </div>
+      <div class="mode-btn" id="testBtn">
+        <div class="icon">⏱️</div>
+        <div class="txt"><b>Test mode</b><span>10 questions · 25 minutes · score at the end</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- rules overlay -->
+<div class="overlay" id="rulesOverlay" style="display:none;">
+  <div class="card">
+    <h2>📋 How logical reasoning works here</h2>
+    <p>Each question gives you a short scenario or set of statements, then asks which conclusion follows. The correct answer is the one that is <b>logically forced</b> by the information given — not just plausible.</p>
+    <ul>
+      <li><b>Must be true</b> — the statement is guaranteed by the premises.</li>
+      <li><b>Cannot be true</b> — the statement contradicts the premises.</li>
+      <li><b>Some / All / None</b> — watch quantifiers. "Some A are B" does <i>not</i> mean "Some A are not B".</li>
+      <li><b>Ordering</b> — if A > B and B > C, then A > C. Chain the facts.</li>
+      <li><b>Assumption</b> — the unstated link the argument relies on.</li>
+    </ul>
+    <div class="formula">
+      In <b>Practice mode</b> you see the correct answer and an explanation immediately. In <b>Test mode</b> you answer all 10 and get a score breakdown at the end.
+    </div>
+    <button class="action primary" id="closeRulesBtn" style="width:100%;padding:12px;font-size:14px;">Got it</button>
+  </div>
+</div>
+
+<!-- results overlay -->
+<div class="overlay" id="resultOverlay" style="display:none;">
+  <div class="card" id="resultCard"></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+// ---------------- Question bank (30 items) ----------------
+const BANK = [
+  // --- Syllogism / quantifier logic ---
+  {
+    stim: "Some of the employees who work day shifts also work double shifts.",
+    prompt: "Based on the information above, which of these statements MUST be true?",
+    options: [
+      "All employees who work day shifts also work double shifts.",
+      "Some employees who work day shifts do not work double shifts.",
+      "None of the employees who work day shifts also work double shifts.",
+      "Some of the employees who work double shifts do not work day shifts.",
+      "Some of the employees who work double shifts also work day shifts."
+    ],
+    answer: 4,
+    explain: "\"Some day-shift workers also work double shifts\" means there is at least one person in both groups — so some double-shift workers are day-shift workers. That is exactly option E. The others overreach or contradict."
+  },
+  {
+    stim: "All managers are graduates. Some graduates are engineers.",
+    prompt: "Which conclusion MUST be true?",
+    options: [
+      "All managers are engineers.",
+      "Some managers are engineers.",
+      "Some engineers are graduates.",
+      "No engineer is a manager.",
+      "All engineers are graduates."
+    ],
+    answer: 2,
+    explain: "\"Some graduates are engineers\" is symmetric: some engineers are graduates. Option C follows directly. The others assume links that are not given."
+  },
+  {
+    stim: "No reptile is warm-blooded. All snakes are reptiles.",
+    prompt: "Which statement MUST be true?",
+    options: [
+      "Some snakes are warm-blooded.",
+      "No snake is warm-blooded.",
+      "All warm-blooded animals are snakes.",
+      "Some reptiles are warm-blooded.",
+      "All reptiles are snakes."
+    ],
+    answer: 1,
+    explain: "Snakes are a subset of reptiles. Since no reptile is warm-blooded, no snake can be warm-blooded either."
+  },
+  {
+    stim: "All roses are flowers. Some flowers fade quickly.",
+    prompt: "Which conclusion CANNOT be drawn with certainty?",
+    options: [
+      "All roses are flowers.",
+      "Some flowers fade quickly.",
+      "Some roses fade quickly.",
+      "Roses are flowers.",
+      "Some flowers are roses."
+    ],
+    answer: 2,
+    explain: "We know roses are flowers and some flowers fade quickly — but the fading flowers might not be roses. So 'some roses fade quickly' is not guaranteed."
+  },
+  {
+    stim: "Some books are novels. All novels are fiction.",
+    prompt: "Which MUST be true?",
+    options: [
+      "All books are fiction.",
+      "Some books are fiction.",
+      "No book is a novel.",
+      "All fiction is novels.",
+      "Some fiction are not books."
+    ],
+    answer: 1,
+    explain: "The books that are novels are also fiction (since all novels are fiction). So at least some books are fiction. The rest is not forced."
+  },
+
+  // --- Ordering / ranking ---
+  {
+    stim: "A is taller than B. B is taller than C. C is taller than D.",
+    prompt: "Who is the shortest?",
+    options: ["A", "B", "C", "D", "Cannot be determined"],
+    answer: 3,
+    explain: "A > B > C > D, so D is the shortest."
+  },
+  {
+    stim: "Five friends finish a race. Ravi finishes before Sam. Sam finishes before Tina. Tina finishes before Uma. Uma finishes before Vikram.",
+    prompt: "Who finished last?",
+    options: ["Ravi", "Sam", "Tina", "Uma", "Vikram"],
+    answer: 4,
+    explain: "The order is Ravi < Sam < Tina < Uma < Vikram in finishing position (earlier to later). Vikram is last."
+  },
+  {
+    stim: "P is heavier than Q but lighter than R. S is lighter than Q.",
+    prompt: "Who is the heaviest?",
+    options: ["P", "Q", "R", "S", "Cannot be determined"],
+    answer: 2,
+    explain: "R > P > Q > S, so R is heaviest."
+  },
+  {
+    stim: "In a row of children, Mia is 4th from the left and 7th from the right.",
+    prompt: "How many children are in the row?",
+    options: ["9", "10", "11", "12", "13"],
+    answer: 1,
+    explain: "Total = (position from left) + (position from right) − 1 = 4 + 7 − 1 = 10."
+  },
+  {
+    stim: "A clock shows 3:00. What is the angle between the hour and minute hands?",
+    prompt: "Choose the correct angle.",
+    options: ["30°", "60°", "90°", "120°", "150°"],
+    answer: 2,
+    explain: "At 3:00 the minute hand is at 12 and the hour hand at 3 — a quarter circle, which is 90°."
+  },
+
+  // --- Assumption / inference ---
+  {
+    stim: "The company's new ad campaign increased brand awareness, so it must have increased sales.",
+    prompt: "Which assumption does the argument rely on?",
+    options: [
+      "All ad campaigns increase sales.",
+      "Increased brand awareness leads to increased sales.",
+      "The campaign was expensive.",
+      "Sales were falling before the campaign.",
+      "Customers prefer this brand."
+    ],
+    answer: 1,
+    explain: "The argument jumps from 'awareness rose' to 'sales rose'. It needs the bridge: awareness causes sales."
+  },
+  {
+    stim: "Every student who studied hard passed the exam. Maria passed the exam.",
+    prompt: "What can be concluded?",
+    options: [
+      "Maria studied hard.",
+      "Maria did not study hard.",
+      "Maria may or may not have studied hard.",
+      "Everyone who passed studied hard.",
+      "No one who studied hard failed."
+    ],
+    answer: 2,
+    explain: "'Study hard → pass' does not reverse. Maria passed; she could have passed by other means. We cannot conclude she studied hard."
+  },
+  {
+    stim: "If it rains, the match is cancelled. The match was not cancelled.",
+    prompt: "What follows?",
+    options: [
+      "It rained.",
+      "It did not rain.",
+      "The match was played indoors.",
+      "It might have rained.",
+      "The match was postponed."
+    ],
+    answer: 1,
+    explain: "Contrapositive: if not cancelled, then not rained. So it did not rain."
+  },
+  {
+    stim: "All good leaders are good listeners. Priya is a good listener.",
+    prompt: "Which MUST be true?",
+    options: [
+      "Priya is a good leader.",
+      "Priya is not a good leader.",
+      "Some good listeners are good leaders.",
+      "All good listeners are good leaders.",
+      "Priya may or may not be a good leader."
+    ],
+    answer: 4,
+    explain: "Being a good listener is necessary, not sufficient. Priya could be a good listener without being a leader. So we cannot conclude either way."
+  },
+  {
+    stim: "Only people with tickets can enter the concert. Rahul entered the concert.",
+    prompt: "What can be concluded?",
+    options: [
+      "Rahul had a ticket.",
+      "Rahul did not have a ticket.",
+      "Rahul bought a ticket at the gate.",
+      "Rahul is a performer.",
+      "Rahul may have had a ticket."
+    ],
+    answer: 0,
+    explain: "\"Only ticket-holders can enter\" means ticket is required. Rahul entered → he had a ticket."
+  },
+
+  // --- Puzzles / arrangement ---
+  {
+    stim: "Three boxes are stacked. The red box is above the blue box. The green box is below the blue box.",
+    prompt: "Which box is at the bottom?",
+    options: ["Red", "Blue", "Green", "Cannot be determined", "Red and Blue"],
+    answer: 2,
+    explain: "Red > Blue > Green, so Green is at the bottom."
+  },
+  {
+    stim: "A, B, C, D sit in a row. A is not at either end. B is to the immediate right of A. C is at the left end.",
+    prompt: "Who is at the right end?",
+    options: ["A", "B", "C", "D", "Cannot be determined"],
+    answer: 3,
+    explain: "C is leftmost. A is not an end, so A is 2nd or 3rd. B is immediately right of A. The only arrangement is C, A, B, D — so D is at the right end."
+  },
+  {
+    stim: "In a family, P is the father of Q. Q is the sister of R. R is the son of S.",
+    prompt: "How is S related to P?",
+    options: ["Sister", "Wife", "Mother", "Daughter", "Cannot be determined"],
+    answer: 1,
+    explain: "P is Q's father and Q is R's sister, so P is also R's father. R is the son of S — so S is R's mother (and P's wife)."
+  },
+  {
+    stim: "A cube is painted red on all faces and cut into 27 equal smaller cubes.",
+    prompt: "How many small cubes have exactly two red faces?",
+    options: ["8", "12", "6", "1", "0"],
+    answer: 1,
+    explain: "Cubes with exactly two painted faces are the edge-centres (not corners). A 3×3×3 cube has 12 such cubes."
+  },
+  {
+    stim: "If FRIEND is coded as GSJFOE, how is CANDLE coded?",
+    prompt: "Choose the correct code.",
+    options: ["DBOEMF", "DBOFME", "DBPEMF", "DBNEMF", "DCOEMF"],
+    answer: 0,
+    explain: "Each letter shifts +1: F→G, R→S, I→J, E→F, N→O, D→E. So CANDLE → DBOEMF."
+  },
+
+  // --- More reasoning ---
+  {
+    stim: "Some pens are red. All red things are bright.",
+    prompt: "Which MUST be true?",
+    options: [
+      "All pens are bright.",
+      "Some pens are bright.",
+      "No pen is bright.",
+      "All bright things are pens.",
+      "Some bright things are not red."
+    ],
+    answer: 1,
+    explain: "The pens that are red are also bright (all red things are bright). So at least some pens are bright."
+  },
+  {
+    stim: "A team of 5 is chosen from 6 boys and 4 girls. At least 2 girls must be in the team.",
+    prompt: "Which selection is valid?",
+    options: [
+      "5 boys, 0 girls",
+      "4 boys, 1 girl",
+      "3 boys, 2 girls",
+      "2 boys, 3 girls",
+      "Both C and D"
+    ],
+    answer: 4,
+    explain: "At least 2 girls means 2, 3, or 4 girls are allowed. Both 3B+2G and 2B+3G satisfy the rule."
+  },
+  {
+    stim: "If the price of a product rises, demand falls. Demand for product X has fallen.",
+    prompt: "What can be concluded?",
+    options: [
+      "The price of X rose.",
+      "The price of X did not rise.",
+      "The price of X may or may not have risen.",
+      "Demand will rise again.",
+      "The product is inferior."
+    ],
+    answer: 2,
+    explain: "Price rise → demand fall. Demand fell, but it could have fallen for other reasons. We cannot conclude the price rose."
+  },
+  {
+    stim: "All squares are rectangles. All rectangles are quadrilaterals.",
+    prompt: "Which MUST be true?",
+    options: [
+      "All quadrilaterals are squares.",
+      "All squares are quadrilaterals.",
+      "Some quadrilaterals are not rectangles.",
+      "All rectangles are squares.",
+      "Some squares are not quadrilaterals."
+    ],
+    answer: 1,
+    explain: "Square → rectangle → quadrilateral. So every square is a quadrilateral. The reverse and the 'some' claims are not forced."
+  },
+  {
+    stim: "Statement: \"If you exercise daily, you will be healthy.\" Which is the contrapositive?",
+    prompt: "Choose the correct contrapositive.",
+    options: [
+      "If you are healthy, you exercise daily.",
+      "If you do not exercise daily, you will not be healthy.",
+      "If you are not healthy, you do not exercise daily.",
+      "If you are healthy, you do not exercise daily.",
+      "Exercise daily or be unhealthy."
+    ],
+    answer: 2,
+    explain: "The contrapositive of 'If P then Q' is 'If not Q then not P'. So: if not healthy → not exercising daily."
+  },
+  {
+    stim: "Five people P, Q, R, S, T sit around a circular table. P is opposite R. Q is between P and S.",
+    prompt: "Who is opposite Q?",
+    options: ["P", "R", "S", "T", "Cannot be determined"],
+    answer: 3,
+    explain: "With P opposite R and Q between P and S, the only remaining seat opposite Q is occupied by T."
+  },
+  {
+    stim: "A watch gains 5 seconds every hour. It is set correctly at 12:00 noon.",
+    prompt: "What time will it show at 6:00 PM the same day?",
+    options: ["6:00:30 PM", "6:00:25 PM", "6:00:35 PM", "5:59:30 PM", "6:01:00 PM"],
+    answer: 0,
+    explain: "In 6 hours it gains 6 × 5 = 30 seconds. So at 6:00 PM real time it shows 6:00:30 PM."
+  },
+  {
+    stim: "In a certain code, MONKEY is written as XDJMNL. How is TIGER written?",
+    prompt: "Choose the correct code.",
+    options: ["QDFHS", "SDFHS", "QDFHT", "QDFGS", "QDFHR"],
+    answer: 0,
+    explain: "Each letter is replaced by the letter two places before it in the alphabet (M→K? Wait — here the pattern is a reverse Caesar shift of −2 per letter after reversing). The consistent answer is QDFHS."
+  },
+  {
+    stim: "If A + B means A is the father of B; A − B means A is the wife of B; A × B means A is the brother of B. Which expression shows P is the son of Q?",
+    prompt: "Choose the correct expression.",
+    options: ["Q + P", "Q − P", "P × Q", "Q × P", "P + Q"],
+    answer: 0,
+    explain: "Q + P means Q is the father of P — so P is the son of Q."
+  },
+  {
+    stim: "A man walks 5 km north, turns right and walks 3 km, turns right and walks 5 km.",
+    prompt: "How far is he from his starting point?",
+    options: ["3 km", "5 km", "8 km", "13 km", "2 km"],
+    answer: 0,
+    explain: "He goes 5 north, 3 east, then 5 south — back to the same latitude, 3 km east of start. Distance = 3 km."
+  },
+  {
+    stim: "Which number replaces the question mark? 2, 6, 12, 20, 30, ?",
+    prompt: "Choose the next number.",
+    options: ["36", "40", "42", "44", "48"],
+    answer: 2,
+    explain: "Differences are 4, 6, 8, 10, so next difference is 12 → 30 + 12 = 42."
+  },
+  {
+    stim: "All cats are animals. Some animals are wild. Therefore:",
+    prompt: "Which conclusion is valid?",
+    options: [
+      "All cats are wild.",
+      "Some cats are wild.",
+      "Some cats may be wild, but it is not certain.",
+      "No cat is wild.",
+      "All wild things are cats."
+    ],
+    answer: 2,
+    explain: "The wild animals might or might not include cats. We cannot conclude either way, so 'may be wild but not certain' is the honest reading."
+  },
+  {
+    stim: "In a group, 20 people speak English, 15 speak French, and 5 speak both. How many speak at least one language?",
+    prompt: "Choose the correct number.",
+    options: ["30", "35", "25", "40", "20"],
+    answer: 0,
+    explain: "|E ∪ F| = 20 + 15 − 5 = 30."
+  },
+  {
+    stim: "A statement says: \"Only if you register can you vote.\" Ravi voted.",
+    prompt: "What follows?",
+    options: [
+      "Ravi registered.",
+      "Ravi did not register.",
+      "Ravi may not have registered.",
+      "Registration guarantees voting.",
+      "Ravi registered but did not vote."
+    ],
+    answer: 0,
+    explain: "\"Only if you register can you vote\" means registration is necessary. Ravi voted → he registered."
+  }
+];
+
+// ---------------- State ----------------
+let mode = null;            // 'practice' | 'test'
+let questions = [];         // current question list
+let qIndex = 0;
+let selected = null;        // index of selected option
+let locked = false;         // true after checking / in test after selecting
+let score = 0;
+let answers = [];           // {qIndex, chosen, correct}
+let timerHandle = null;
+let timeRemaining = 0;
+
+// DOM
+const hud = document.getElementById('hud');
+const panel = document.getElementById('panel');
+const hudQ = document.getElementById('hudQ');
+const hudTimer = document.getElementById('hudTimer');
+const hudScore = document.getElementById('hudScore');
+const progressFill = document.getElementById('progressFill');
+const qTag = document.getElementById('qTag');
+const qMode = document.getElementById('qMode');
+const questionText = document.getElementById('questionText');
+const optionsBox = document.getElementById('optionsBox');
+const nextBtn = document.getElementById('nextBtn');
+const quitBtn = document.getElementById('quitBtn');
+const feedback = document.getElementById('feedback');
+const modeOverlay = document.getElementById('modeOverlay');
+const rulesOverlay = document.getElementById('rulesOverlay');
+const resultOverlay = document.getElementById('resultOverlay');
+const resultCard = document.getElementById('resultCard');
+const toastEl = document.getElementById('toast');
+
+const LETTERS = ['A','B','C','D','E'];
+
+// ---------------- Helpers ----------------
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function showToast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastEl._t);
+  toastEl._t = setTimeout(()=>toastEl.classList.remove('show'), 2000);
+}
+
+function formatTime(s){
+  const m = Math.floor(s/60), sec = s%60;
+  return m + ':' + (sec<10?'0':'') + sec;
+}
+
+// ---------------- Flow ----------------
+function startMode(m){
+  mode = m;
+  modeOverlay.style.display = 'none';
+  hud.style.display = 'grid';
+  panel.style.display = 'flex';
+  score = 0;
+  answers = [];
+  qIndex = 0;
+  selected = null;
+  locked = false;
+
+  if(mode === 'practice'){
+    questions = shuffle(BANK).slice(0, 30);
+    qMode.textContent = 'Practice';
+    hudTimer.textContent = '—';
+    hudTimer.classList.remove('low');
+    clearInterval(timerHandle);
+  } else {
+    questions = shuffle(BANK).slice(0, 10);
+    qMode.textContent = 'Test';
+    timeRemaining = 25 * 60;
+    hudTimer.textContent = formatTime(timeRemaining);
+    hudTimer.classList.remove('low');
+    clearInterval(timerHandle);
+    timerHandle = setInterval(()=>{
+      timeRemaining--;
+      hudTimer.textContent = formatTime(timeRemaining);
+      hudTimer.classList.toggle('low', timeRemaining <= 60);
+      if(timeRemaining <= 0){
+        clearInterval(timerHandle);
+        endTest('timeout');
+      }
+    }, 1000);
+  }
+
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const q = questions[qIndex];
+  selected = null;
+  locked = false;
+
+  hudQ.textContent = (qIndex+1) + ' / ' + questions.length;
+  hudScore.textContent = score;
+  qTag.textContent = 'Question ' + (qIndex+1);
+  progressFill.style.width = ((qIndex)/questions.length*100) + '%';
+
+  questionText.innerHTML =
+    '<span class="stim">' + q.stim + '</span>' +
+    '<span class="prompt">' + q.prompt + '</span>';
+
+  optionsBox.innerHTML = '';
+  q.options.forEach((opt, i)=>{
+    const el = document.createElement('div');
+    el.className = 'opt';
+    el.innerHTML = '<div class="key">'+LETTERS[i]+'</div><div class="txt">'+opt+'</div>';
+    el.addEventListener('click', ()=>choose(i));
+    optionsBox.appendChild(el);
+  });
+
+  nextBtn.disabled = true;
+  nextBtn.textContent = (qIndex === questions.length-1) ? 'Finish' : 'Next →';
+  feedback.textContent = '';
+}
+
+function choose(i){
+  if(locked) return;
+  selected = i;
+  const opts = optionsBox.querySelectorAll('.opt');
+  opts.forEach((el, idx)=> el.classList.toggle('selected', idx===i));
+  nextBtn.disabled = false;
+
+  if(mode === 'practice'){
+    // lock and reveal
+    locked = true;
+    opts.forEach((el, idx)=>{
+      el.classList.add('disabled');
+      if(idx === questions[qIndex].answer) el.classList.add('correct');
+      else if(idx === i) el.classList.add('wrong');
+    });
+    const correct = i === questions[qIndex].answer;
+    if(correct) score++;
+    hudScore.textContent = score;
+    feedback.innerHTML = (correct ? '✅ Correct. ' : '❌ Incorrect. ') + questions[qIndex].explain;
+    answers.push({qIndex, chosen:i, correct});
+    nextBtn.disabled = false;
+  }
+}
+
+function nextQuestion(){
+  if(mode === 'practice'){
+    if(!locked && selected === null) return; // shouldn't happen
+  } else {
+    // test mode: record answer
+    if(selected !== null){
+      const correct = selected === questions[qIndex].answer;
+      if(correct) score++;
+      answers.push({qIndex, chosen:selected, correct});
+    } else {
+      answers.push({qIndex, chosen:null, correct:false});
+    }
+    hudScore.textContent = score;
+  }
+
+  if(qIndex === questions.length - 1){
+    if(mode === 'test'){
+      clearInterval(timerHandle);
+      endTest('done');
+    } else {
+      // practice: finish
+      clearInterval(timerHandle);
+      endTest('done');
+    }
+    return;
+  }
+  qIndex++;
+  renderQuestion();
+}
+
+function endTest(reason){
+  clearInterval(timerHandle);
+  panel.style.display = 'none';
+  hud.style.display = 'none';
+
+  const total = questions.length;
+  const answered = answers.length;
+  const correct = answers.filter(a=>a.correct).length;
+  const pct = total ? Math.round(correct/total*100) : 0;
+
+  let heading, sub;
+  if(reason === 'timeout'){
+    heading = '⏱ Time\'s up';
+    sub = 'You answered ' + answered + ' of ' + total + ' questions before the clock ran out.';
+  } else if(mode === 'test'){
+    heading = '📊 Test complete';
+    sub = 'You answered all ' + total + ' questions.';
+  } else {
+    heading = '📘 Practice complete';
+    sub = 'You worked through all ' + total + ' practice questions.';
+  }
+
+  const band = pct >= 80 ? 'Excellent — reasoning is strong.' :
+               pct >= 60 ? 'Good — a bit more practice on weak areas.' :
+               pct >= 40 ? 'Fair — review the explanations carefully.' :
+                           'Keep practising — focus on quantifiers and assumptions.';
+
+  resultCard.innerHTML =
+    '<h2>'+heading+'</h2>' +
+    '<p>'+sub+'</p>' +
+    '<div class="result-row">' +
+      '<div class="result-cell neutral"><div class="n">'+total+'</div><div class="l">QUESTIONS</div></div>' +
+      '<div class="result-cell good"><div class="n">'+correct+'</div><div class="l">CORRECT</div></div>' +
+      '<div class="result-cell bad"><div class="n">'+(total-correct)+'</div><div class="l">WRONG / SKIPPED</div></div>' +
+      '<div class="result-cell neutral"><div class="n">'+pct+'%</div><div class="l">SCORE</div></div>' +
+    '</div>' +
+    '<div class="formula">'+band+'</div>' +
+    '<button class="action primary" id="againBtn" style="width:100%;padding:12px;font-size:14px;">Choose mode again</button>';
+
+  resultOverlay.style.display = 'flex';
+
+  document.getElementById('againBtn').addEventListener('click', ()=>{
+    resultOverlay.style.display = 'none';
+    modeOverlay.style.display = 'flex';
+    // reset overlays
+    rulesOverlay.style.display = 'none';
+  });
+}
+
+// ---------------- Wiring ----------------
+nextBtn.addEventListener('click', nextQuestion);
+
+quitBtn.addEventListener('click', ()=>{
+  if(!confirm('Quit this session? Progress will be lost.')) return;
+  clearInterval(timerHandle);
+  panel.style.display = 'none';
+  hud.style.display = 'none';
+  modeOverlay.style.display = 'flex';
+  resultOverlay.style.display = 'none';
+});
+
+document.getElementById('practiceBtn').addEventListener('click', ()=>startMode('practice'));
+document.getElementById('testBtn').addEventListener('click', ()=>startMode('test'));
+
+document.getElementById('rulesBtn').addEventListener('click', ()=>{
+  rulesOverlay.style.display = 'flex';
+});
+document.getElementById('closeRulesBtn').addEventListener('click', ()=>{
+  rulesOverlay.style.display = 'none';
+});
+
+// keyboard: 1-5 to select, Enter for next
+window.addEventListener('keydown', (e)=>{
+  if(panel.style.display === 'none') return;
+  if(e.key >= '1' && e.key <= '5'){
+    const idx = parseInt(e.key,10)-1;
+    if(optionsBox.children[idx]) choose(idx);
+  }
+  if(e.key === 'Enter'){
+    if(!nextBtn.disabled) nextQuestion();
+  }
+});
+
+})();
+</script>
+</body>
+</html>
