@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grid Challenge — Placement Practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef2f7; --panel:#ffffff; --panel2:#f3f6fa; --line:#dfe5ec;
+    --text:#1b2430; --muted:#66707d; --navy:#1c3f66; --gold:#f2b705;
+    --amber:#b3790a; --teal:#0e9c8f; --red:#e5484d; --green:#22a559;
+    --radius-sm:6px; --radius-md:10px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  html{scroll-padding-top:env(safe-area-inset-top,0px);}
+  body{
+    background:radial-gradient(circle at 15% 0%,#e6eef7 0%,transparent 45%),
+      radial-gradient(circle at 85% 100%,#e9f4ef 0%,transparent 45%),var(--bg);
+    color:var(--text);font-family:'Inter',system-ui,sans-serif;min-height:100vh;
+    display:flex;flex-direction:column;align-items:center;
+    padding:calc(18px + env(safe-area-inset-top,0px)) 14px calc(60px + env(safe-area-inset-bottom,0px));
+  }
+  h1,h2,h3{font-family:'Space Grotesk',system-ui,sans-serif;}
+  .wrap{width:100%;max-width:480px;}
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;
+    border-radius:var(--radius-md);margin-bottom:14px;background:var(--navy);color:#fff;
+    box-shadow:0 4px 14px rgba(28,63,102,.25);}
+  .brand{display:flex;flex-direction:column;gap:2px;}
+  .brand .kicker{font-size:12px;letter-spacing:.04em;color:rgba(255,255,255,.7);}
+  .brand h1{font-size:20px;margin:0;font-weight:700;color:#fff;}
+  .brand h1 span{color:var(--gold);}
+  .topbar .action{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.32);color:#fff;}
+  .topbar .action:hover{border-color:#fff;}
+
+  .phasewrap{margin-bottom:12px;}
+  .phasebar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;}
+  .phasebar .fill{height:100%;width:0%;background:var(--teal);transition:width .1s linear;}
+  .phaselabel{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px;}
+
+  .hud{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;}
+  .hud .cell{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px;}
+  .hud .label{font-size:11px;color:var(--muted);letter-spacing:.03em;margin-bottom:4px;}
+  .hud .value{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;}
+  .hud .value.timer.low{color:var(--red);}
+  .hud .value.level{color:var(--amber);}
+  .hud .value.score{color:var(--teal);}
+
+  .stage{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-md);
+    padding:18px;box-shadow:0 2px 10px rgba(20,30,45,.05);min-height:420px;
+    display:flex;flex-direction:column;align-items:center;gap:14px;}
+  .stage h3{margin:0;font-size:15px;text-align:center;color:var(--text);}
+
+  .dotfield{position:relative;width:100%;max-width:320px;aspect-ratio:4/5;
+    background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius-sm);}
+  .dot{position:absolute;width:22px;height:22px;margin-left:-11px;margin-top:-11px;
+    border-radius:50%;background:#c7cfd9;box-shadow:inset 0 0 0 1px #b3bdca;
+    transition:background .15s ease,transform .15s ease;}
+  .dot.active{background:var(--navy);box-shadow:0 0 0 5px rgba(28,63,102,.18);transform:scale(1.15);}
+  .dot.clicked{background:var(--teal);box-shadow:0 0 0 4px rgba(14,156,143,.18);}
+  .dot.recallable{cursor:pointer;}
+  .dot .badge{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    color:#fff;font-size:11px;font-weight:700;}
+
+  .symwrap{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;}
+  .symgrid{display:grid;gap:3px;padding:8px;background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius-sm);}
+  .symcell{width:12px;height:12px;border-radius:2px;background:transparent;position:relative;}
+  .symcell::after{content:"";position:absolute;inset:0;margin:auto;border-radius:2px;}
+  .symcell.off::after{width:3px;height:3px;background:#c7cfd9;border-radius:50%;}
+  .symcell.on::after{inset:0;background:var(--navy);border-radius:2px;}
+
+  .pillrow{display:flex;gap:10px;}
+  .pill{font-family:'Inter',sans-serif;font-weight:600;font-size:14px;padding:10px 28px;
+    border-radius:999px;border:2px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer;}
+  .pill.yes.chosen{background:var(--green);border-color:var(--green);color:#fff;}
+  .pill.no.chosen{background:var(--red);border-color:var(--red);color:#fff;}
+
+  .btnrow{display:flex;gap:10px;margin-top:6px;flex-wrap:wrap;justify-content:center;}
+  button.action{font-family:'Inter',sans-serif;font-weight:600;font-size:13px;background:var(--panel2);
+    border:1px solid var(--line);color:var(--text);padding:9px 16px;border-radius:var(--radius-sm);cursor:pointer;}
+  button.action:hover{border-color:var(--amber);}
+  button.primary{background:var(--navy);color:#fff;border-color:var(--navy);}
+  button.primary:hover{filter:brightness(1.12);}
+
+  .overlay{position:fixed;inset:0;background:rgba(20,30,45,.5);backdrop-filter:blur(3px);
+    display:flex;align-items:center;justify-content:center;padding:20px;z-index:50;}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-md);
+    max-width:440px;width:100%;padding:26px 24px;max-height:88vh;overflow-y:auto;
+    box-shadow:0 10px 30px rgba(20,30,45,.25);}
+  .card h2{margin-top:0;font-size:22px;}
+  .card p{color:#475569;line-height:1.55;font-size:14px;}
+  .card ul{color:#475569;font-size:14px;line-height:1.6;padding-left:18px;}
+  table.scoretable{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:12px;}
+  table.scoretable th,table.scoretable td{text-align:left;padding:6px 7px;border-bottom:1px solid var(--line);}
+  table.scoretable th{color:var(--muted);font-weight:600;font-size:10.5px;letter-spacing:.03em;}
+  .total-row{font-weight:700;color:var(--amber);}
+  .card.complete{background:var(--navy);color:#fff;text-align:center;}
+  .card.complete p, .card.complete .stat{color:rgba(255,255,255,.85);}
+  .check{width:56px;height:56px;border-radius:50%;border:2px solid #fff;display:flex;
+    align-items:center;justify-content:center;font-size:26px;margin:0 auto 14px;}
+  .stat{font-size:14px;margin:4px 0;}
+  .toast{position:fixed;top:calc(18px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);
+    background:var(--panel);border:1px solid var(--teal);color:var(--text);padding:10px 18px;
+    border-radius:var(--radius-sm);font-size:13px;z-index:60;opacity:0;pointer-events:none;
+    transition:opacity .25s ease;box-shadow:0 4px 14px rgba(20,30,45,.15);}
+  .toast.show{opacity:1;}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <div class="kicker">Placement prep · unofficial practice</div>
+      <h1>Grid <span>Challenge</span></h1>
+    </div>
+    <button class="action" id="howtoBtn">Rules</button>
+  </div>
+
+  <div class="phasewrap">
+    <div class="phasebar"><div class="fill" id="phaseFill"></div></div>
+    <div class="phaselabel"><span id="phaseName">—</span><span id="phaseTime">00:00</span></div>
+  </div>
+
+  <div class="hud">
+    <div class="cell"><div class="label">Time left</div><div class="value timer" id="hudTimer">12:00</div></div>
+    <div class="cell"><div class="label">Level</div><div class="value level" id="hudLevel">1 / 10</div></div>
+    <div class="cell"><div class="label">Score</div><div class="value score" id="hudScore">0.00</div></div>
+  </div>
+
+  <div class="stage" id="stage">
+    <h3 id="stageTitle">Get ready…</h3>
+    <div id="stageBody" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:14px;"></div>
+  </div>
+
+  <div class="btnrow">
+    <button class="action" id="resetBtn">Reset level</button>
+    <button class="action" id="restartBtn">Restart test</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="introOverlay">
+  <div class="card">
+    <h2>🧠 Grid Challenge — practice set</h2>
+    <p>You're Shakuntala Devi: sharp memory, sharp eyes. Each level flashes a scattered field of dots, one at a time, in navy. Remember the order they light up in.</p>
+    <ul>
+      <li>Each dot gets <b>3 seconds</b> on screen, then the game immediately asks you to judge whether two figures are <b>symmetrical</b> — answer Yes or No.</li>
+      <li>That reveal-then-judge pair repeats once per dot for the level. Higher levels ask you to remember more dots, and the symmetry figures get denser.</li>
+      <li>At the end of the level, click the dots back in the exact order they lit up.</li>
+      <li>Scoring per level: <b>(level² ÷ your time in seconds) + correct symmetry answers</b>. One shared 12-minute clock covers all 10 levels.</li>
+    </ul>
+    <button class="action primary" id="startBtn" style="width:100%;padding:12px;font-size:14px;">Start test — 12:00 on the clock</button>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+const GLOBAL_MS = 720000;
+const REVEAL_MS = 3000;
+const SYMMETRY_MS = 4000;
+const TOTAL_LEVELS = 10;
+const TOTAL_DOTS = 15;
+
+const hudTimer=document.getElementById('hudTimer'), hudLevel=document.getElementById('hudLevel'), hudScore=document.getElementById('hudScore');
+const phaseFill=document.getElementById('phaseFill'), phaseName=document.getElementById('phaseName'), phaseTime=document.getElementById('phaseTime');
+const stageTitle=document.getElementById('stageTitle'), stageBody=document.getElementById('stageBody');
+const toastEl=document.getElementById('toast');
+let toastTimer=null;
+function showToast(msg){ toastEl.textContent=msg; toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>toastEl.classList.remove('show'),2200); }
+
+let globalRemaining=720, globalHandle=null, testActive=false;
+let curLevel=1, dots=[], sequence=[], symRounds=[], stepIdx=0, dotsCount=2;
+let levelStartTs=0, levelSymmetryCorrect=0, recallClicks=[], symmetryAnswered=false, currentSym=null;
+let phaseHandle=null, phaseStart=0, phaseDur=0, recallDone=false;
+let scores=[];
+
+function dotsCountFor(lv){ return Math.min(1+lv, 8); }
+function symDimsFor(lv){ const cols=5+Math.floor((lv-1)/3); return {cols, rows:cols+2, fill:0.28+lv*0.01}; }
+
+function genDots(n){
+  const pts=[]; let tries=0;
+  while(pts.length<n && tries<4000){
+    tries++;
+    const x=10+Math.random()*80, y=10+Math.random()*80;
+    let ok=true;
+    for(const p of pts){ if(Math.hypot(p.x-x,p.y-y)<13){ok=false;break;} }
+    if(ok) pts.push({x,y});
+  }
+  return pts;
+}
+function pickSequence(n,count){
+  const idxs=[...Array(n).keys()];
+  for(let i=idxs.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [idxs[i],idxs[j]]=[idxs[j],idxs[i]]; }
+  return idxs.slice(0,count);
+}
+function genSymmetry(cols,rows,fillProb){
+  const left=[];
+  for(let r=0;r<rows;r++){ const row=[]; for(let c=0;c<cols;c++) row.push(Math.random()<fillProb); left.push(row); }
+  const symmetrical=Math.random()<0.5;
+  const right=left.map(row=>row.slice().reverse());
+  if(!symmetrical){
+    const flips=2+Math.floor(Math.random()*3);
+    for(let k=0;k<flips;k++){ const r=Math.floor(Math.random()*rows), c=Math.floor(Math.random()*cols); right[r][c]=!right[r][c]; }
+  }
+  return {left,right,symmetrical,cols,rows};
+}
+
+function startPhaseTimer(durationMs, onDone){
+  clearInterval(phaseHandle);
+  phaseStart=Date.now(); phaseDur=durationMs;
+  updatePhaseTimer();
+  phaseHandle=setInterval(()=>{
+    const el=Date.now()-phaseStart;
+    updatePhaseTimer();
+    if(el>=phaseDur){ clearInterval(phaseHandle); onDone(); }
+  },100);
+}
+function updatePhaseTimer(){
+  const el=Math.min(phaseDur, Date.now()-phaseStart);
+  const secs=Math.ceil(el/1000);
+  phaseTime.textContent='00:'+String(secs).padStart(2,'0');
+  phaseFill.style.width=(phaseDur? (el/phaseDur*100):0)+'%';
+}
+
+function renderDotField(container, recallable){
+  container.innerHTML='';
+  dots.forEach((p,idx)=>{
+    const d=document.createElement('div');
+    d.className='dot'+(recallable?' recallable':'');
+    d.style.left=p.x+'%'; d.style.top=p.y+'%';
+    d.dataset.idx=idx;
+    if(recallable) d.addEventListener('click',()=>onDotClick(idx,d));
+    container.appendChild(d);
+  });
+  return container;
+}
+function highlightDot(container, idx){
+  container.querySelectorAll('.dot').forEach(el=>el.classList.remove('active'));
+  const el=container.querySelector(`.dot[data-idx="${idx}"]`);
+  if(el) el.classList.add('active');
+}
+
+function renderSymGrid(pattern){
+  const g=document.createElement('div');
+  g.className='symgrid';
+  g.style.gridTemplateColumns=`repeat(${pattern.length? pattern[0].length:1}, 12px)`;
+  pattern.forEach(row=>row.forEach(v=>{
+    const c=document.createElement('div');
+    c.className='symcell '+(v?'on':'off');
+    g.appendChild(c);
+  }));
+  return g;
+}
+
+function showScreen(name){ stageBody.innerHTML=''; phaseName.textContent=name; }
+
+// ---------------- Level flow ----------------
+function startLevel(lv){
+  curLevel=lv;
+  dotsCount=dotsCountFor(lv);
+  dots=genDots(TOTAL_DOTS);
+  sequence=pickSequence(TOTAL_DOTS, dotsCount);
+  const {cols,rows,fill}=symDimsFor(lv);
+  symRounds=sequence.map(()=>genSymmetry(cols,rows,fill));
+  levelSymmetryCorrect=0; stepIdx=0; levelStartTs=Date.now();
+  hudLevel.textContent=lv+' / '+TOTAL_LEVELS;
+  runRevealStep();
+}
+
+function runRevealStep(){
+  showScreen('Remember dot '+(stepIdx+1)+' of '+dotsCount);
+  stageTitle.textContent='Where on the grid did the highlighted dot appear?';
+  const field=document.createElement('div');
+  field.className='dotfield';
+  renderDotField(field, false);
+  stageBody.appendChild(field);
+  highlightDot(field, sequence[stepIdx]);
+  startPhaseTimer(REVEAL_MS, runSymmetryStep);
+}
+
+function runSymmetryStep(){
+  showScreen('Symmetry check '+(stepIdx+1)+' of '+dotsCount);
+  stageTitle.textContent='Is it symmetrical?';
+  currentSym=symRounds[stepIdx];
+  symmetryAnswered=false;
+  const wrap=document.createElement('div'); wrap.className='symwrap';
+  wrap.appendChild(renderSymGrid(currentSym.left));
+  wrap.appendChild(renderSymGrid(currentSym.right));
+  stageBody.appendChild(wrap);
+  const pillrow=document.createElement('div'); pillrow.className='pillrow';
+  const noBtn=document.createElement('button'); noBtn.className='pill no'; noBtn.textContent='No';
+  const yesBtn=document.createElement('button'); yesBtn.className='pill yes'; yesBtn.textContent='Yes';
+  noBtn.addEventListener('click',()=>answerSymmetry(false,noBtn,yesBtn));
+  yesBtn.addEventListener('click',()=>answerSymmetry(true,yesBtn,noBtn));
+  pillrow.appendChild(noBtn); pillrow.appendChild(yesBtn);
+  stageBody.appendChild(pillrow);
+  startPhaseTimer(SYMMETRY_MS, ()=>{ if(!symmetryAnswered){ symmetryAnswered=true; } advanceAfterSymmetry(); });
+}
+function answerSymmetry(ans, chosenBtn, otherBtn){
+  if(symmetryAnswered) return;
+  symmetryAnswered=true;
+  if(ans===currentSym.symmetrical) levelSymmetryCorrect++;
+  chosenBtn.classList.add('chosen');
+  clearInterval(phaseHandle);
+  setTimeout(advanceAfterSymmetry, 450);
+}
+function advanceAfterSymmetry(){
+  stepIdx++;
+  if(stepIdx<dotsCount) runRevealStep(); else runRecallStep();
+}
+
+function runRecallStep(){
+  showScreen('Recall');
+  stageTitle.textContent='Click the dots back in the order they lit up.';
+  recallClicks=[]; recallDone=false;
+  const field=document.createElement('div');
+  field.className='dotfield';
+  renderDotField(field, true);
+  stageBody.appendChild(field);
+  const dur=8000+dotsCount*4000;
+  startPhaseTimer(dur, finishRecall);
+}
+function onDotClick(idx, el){
+  if(recallDone) return;
+  if(recallClicks.includes(idx)) return;
+  recallClicks.push(idx);
+  el.classList.add('clicked');
+  const badge=document.createElement('span'); badge.className='badge'; badge.textContent=recallClicks.length;
+  el.appendChild(badge);
+  if(recallClicks.length>=dotsCount){ clearInterval(phaseHandle); finishRecall(); }
+}
+function finishRecall(){
+  if(recallDone) return;
+  recallDone=true;
+  const timeTaken=Math.max(1,(Date.now()-levelStartTs)/1000);
+  let recallCorrect=0;
+  for(let i=0;i<dotsCount;i++){ if(recallClicks[i]===sequence[i]) recallCorrect++; }
+  const reward=Math.pow(curLevel,2)/timeTaken + levelSymmetryCorrect;
+  scores.push({level:curLevel, reward, symCorrect:levelSymmetryCorrect, symTotal:dotsCount, recallCorrect, recallTotal:dotsCount, time:timeTaken});
+  const total=scores.reduce((a,s)=>a+s.reward,0);
+  hudScore.textContent=total.toFixed(2);
+  showLevelComplete();
+}
+
+function showLevelComplete(){
+  const s=scores[scores.length-1];
+  const overlay=document.createElement('div'); overlay.className='overlay';
+  overlay.innerHTML=`
+    <div class="card complete">
+      <div class="check">✓</div>
+      <h2>Level ${s.level} complete</h2>
+      <p class="stat">Symmetry: ${s.symCorrect}/${s.symTotal} correct</p>
+      <p class="stat">Recall: ${s.recallCorrect}/${s.recallTotal} in order</p>
+      <p class="stat">Time: ${s.time.toFixed(1)}s · Reward: +${s.reward.toFixed(2)}</p>
+      <button class="action" id="nextBtn" style="width:100%;padding:12px;font-size:14px;margin-top:14px;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#fff;">${curLevel<TOTAL_LEVELS?'Next level':'Finish'}</button>
+    </div>`;
+  document.body.appendChild(overlay);
+  document.getElementById('nextBtn').addEventListener('click',()=>{
+    overlay.remove();
+    if(curLevel<TOTAL_LEVELS) startLevel(curLevel+1); else endTest('done');
+  });
+}
+
+function startGlobalTimer(){
+  globalRemaining=720; updateGlobalTimer();
+  clearInterval(globalHandle);
+  globalHandle=setInterval(()=>{
+    globalRemaining--; updateGlobalTimer();
+    if(globalRemaining<=0){ clearInterval(globalHandle); clearInterval(phaseHandle); endTest('timeout'); }
+  },1000);
+}
+function updateGlobalTimer(){
+  const m=Math.floor(globalRemaining/60), s=globalRemaining%60;
+  hudTimer.textContent=m+':'+(s<10?'0':'')+s;
+  hudTimer.classList.toggle('low', globalRemaining<=60);
+}
+
+function endTest(reason){
+  testActive=false;
+  clearInterval(globalHandle); clearInterval(phaseHandle);
+  document.querySelectorAll('.overlay').forEach(o=>{ if(o.id!=='introOverlay') o.remove(); });
+  const total=scores.reduce((a,s)=>a+s.reward,0);
+  let rows=scores.map(s=>`<tr><td>${s.level}</td><td>${s.symCorrect}/${s.symTotal}</td><td>${s.recallCorrect}/${s.recallTotal}</td><td>${s.time.toFixed(1)}s</td><td>${s.reward.toFixed(2)}</td></tr>`).join('');
+  if(!rows) rows='<tr><td colspan="5" style="color:var(--muted)">No level finished before time ran out.</td></tr>';
+  const heading = reason==='timeout' ? "⏱ Time's up" : "🧠 All 10 levels cleared!";
+  const overlay=document.createElement('div'); overlay.className='overlay';
+  overlay.innerHTML=`
+    <div class="card">
+      <h2>${heading}</h2>
+      <p>You completed ${scores.length} of ${TOTAL_LEVELS} levels.</p>
+      <table class="scoretable">
+        <thead><tr><th>Lvl</th><th>Symmetry</th><th>Recall</th><th>Time</th><th>Reward</th></tr></thead>
+        <tbody>${rows}</tbody>
+        <tfoot><tr class="total-row"><td colspan="4">Total score</td><td>${total.toFixed(2)}</td></tr></tfoot>
+      </table>
+      <button class="action primary" id="playAgainBtn" style="width:100%;padding:12px;font-size:14px;margin-top:16px;">Play again</button>
+    </div>`;
+  document.body.appendChild(overlay);
+  document.getElementById('playAgainBtn').addEventListener('click',()=>{ overlay.remove(); beginTest(); });
+}
+
+function beginTest(){
+  scores=[]; testActive=true; hudScore.textContent='0.00';
+  startGlobalTimer();
+  startLevel(1);
+}
+
+document.getElementById('resetBtn').addEventListener('click',()=>{
+  if(!testActive) return;
+  clearInterval(phaseHandle);
+  startLevel(curLevel);
+  showToast('Level reset.');
+});
+document.getElementById('restartBtn').addEventListener('click',()=>{
+  if(!confirm('Restart the whole test? This resets the clock and your score.')) return;
+  clearInterval(phaseHandle); clearInterval(globalHandle);
+  document.querySelectorAll('.overlay').forEach(o=>{ if(o.id!=='introOverlay') o.remove(); });
+  beginTest();
+});
+document.getElementById('howtoBtn').addEventListener('click',()=>{ document.getElementById('introOverlay').style.display='flex'; });
+document.getElementById('startBtn').addEventListener('click',()=>{
+  document.getElementById('introOverlay').style.display='none';
+  beginTest();
+});
+
+})();
+</script>
+</body>
+</html>
